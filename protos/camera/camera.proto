@@ -50,6 +50,10 @@ service CameraService {
      */
     rpc SetMode(SetModeRequest) returns(SetModeResponse) {}
     /*
+     * Set camera source
+     */
+    rpc SetSource(SetSourceRequest) returns(SetSourceResponse) {}
+    /*
      * List photos available on the camera.
      *
      * Note that this might need to be called initially to set the PhotosRange accordingly.
@@ -290,6 +294,15 @@ message SetModeRequest {
     Mode mode = 2; // Camera mode to set
 }
 message SetModeResponse {
+    CameraResult camera_result = 1;
+}
+
+message SetSourceRequest {
+    int32 component_id = 1; // Component ID
+    CameraSource camera_source = 2; // Camera source to set
+}
+
+message SetSourceResponse {
     CameraResult camera_result = 1;
 }
 
@@ -592,6 +605,20 @@ enum Mode {
     MODE_UNKNOWN = 0; // Unknown
     MODE_PHOTO = 1; // Photo mode
     MODE_VIDEO = 2; // Video mode
+}
+
+// Camera source message
+message CameraSource {
+    // Camera source type.
+    enum Source {
+        SOURCE_DEFAULT = 0; // Default camera source
+        SOURCE_RGB = 1; // RGB camera source
+        SOURCE_IR = 2; // IR camera source
+        SOURCE_NDVI = 3; // NDVI camera source
+    }
+
+    Source primary_source = 1; // Primary Source.
+    Source secondary_source = 2; // Secondary Source. If non-zero the second source will be displayed as picture-in-picture.
 }
 
 // Photos range type.

@@ -54,6 +54,12 @@ service CameraServerService {
     // Respond to set camera mode from SubscribeSetMode.
     rpc RespondSetMode(RespondSetModeRequest) returns(RespondSetModeResponse) { option (mavsdk.options.async_type) = SYNC; }
 
+    // Subscribe to set camera source requests. Each request received should be responded to using RespondSetSource
+    rpc SubscribeSetSource(SubscribeSetSourceRequest) returns(stream SetSourceResponse) { option (mavsdk.options.async_type) = ASYNC; }
+
+    // Respond to set camera source from SubscribeSetSource.
+    rpc RespondSetSource(RespondSetSourceRequest) returns(RespondSetSourceResponse) { option (mavsdk.options.async_type) = SYNC; }
+
     // Subscribe to camera storage information requests. Each request received should response to using RespondStorageInformation
     rpc SubscribeStorageInformation(SubscribeStorageInformationRequest) returns(stream StorageInformationResponse) { option (mavsdk.options.async_type) = ASYNC; }
 
@@ -234,6 +240,18 @@ message RespondSetModeRequest {
     CameraFeedback set_mode_feedback = 1; // the feedback
 }
 message RespondSetModeResponse {
+    CameraServerResult camera_server_result = 1;
+}
+
+message SubscribeSetSourceRequest {}
+message SetSourceResponse {
+    CameraSource camera_source = 1;
+}
+
+message RespondSetSourceRequest {
+    CameraFeedback set_source_feedback = 1; // the feedback
+}
+message RespondSetSourceResponse {
     CameraServerResult camera_server_result = 1;
 }
 
@@ -425,6 +443,20 @@ enum Mode {
     MODE_UNKNOWN = 0; // Unknown mode
     MODE_PHOTO = 1; // Photo mode
     MODE_VIDEO = 2; // Video mode
+}
+
+// Camera source message
+message CameraSource {
+    // Camera source type.
+    enum Source {
+        SOURCE_DEFAULT = 0; // Default camera source
+        SOURCE_RGB = 1; // RGB camera source
+        SOURCE_IR = 2; // IR camera source
+        SOURCE_NDVI = 3; // NDVI camera source
+    }
+
+    Source primary_source = 1; // Primary Source.
+    Source secondary_source = 2; // Secondary Source. If non-zero the second source will be displayed as picture-in-picture.
 }
 
 // Information about the camera storage.
